@@ -1,17 +1,17 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import {
   RiAppleFill,
   RiArrowRightLine,
   RiBriefcase4Fill,
   RiCarFill,
+  RiChat3Line,
   RiCheckboxCircleFill,
   RiCloseLine,
   RiDropFill,
   RiFlashlightFill,
-  RiGlobalLine,
   RiGooglePlayFill,
   RiHammerFill,
   RiHomeSmileFill,
@@ -21,9 +21,7 @@ import {
   RiQrCodeLine,
   RiScissorsCutFill,
   RiSearchLine,
-  RiServerLine,
   RiShieldCheckFill,
-  RiSmartphoneLine,
   RiStarFill,
   RiTempColdLine,
   RiTimeLine,
@@ -33,7 +31,6 @@ import {
   RiTShirtFill,
 } from "@remixicon/react";
 import {
-  API_URL,
   fetchServices,
   fetchVendors,
   type ServiceItem,
@@ -48,7 +45,7 @@ import {
 
 function ServiceIcon({
   categoryKey,
-  className = "w-6 h-6",
+  className = "w-5 h-5",
 }: {
   categoryKey: string;
   className?: string;
@@ -104,22 +101,22 @@ function getFallbackIllustration(vendor: VendorUser): string {
 export default function LandingPage() {
   const [lang, setLang] = useState<Lang>("en");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [minRating, setMinRating] = useState<number>(0);
+  const [verifiedOnly, setVerifiedOnly] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [submittedSearch, setSubmittedSearch] = useState<string>("");
   const [vendors, setVendors] = useState<VendorUser[]>([]);
   const [liveServices, setLiveServices] = useState<ServiceItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [apiLive, setApiLive] = useState<boolean>(false);
 
   const t = COPY[lang];
   const featuredTrades = SERVICE_CATEGORIES.filter((c) => c.illustration);
 
   useEffect(() => {
     let cancelled = false;
-    fetchServices().then(({ services, live }) => {
-      if (!cancelled) {
-        if (services.length > 0) setLiveServices(services);
-        if (live) setApiLive(true);
+    fetchServices().then(({ services }) => {
+      if (!cancelled && services.length > 0) {
+        setLiveServices(services);
       }
     });
     return () => {
@@ -131,10 +128,9 @@ export default function LandingPage() {
     let cancelled = false;
     setIsLoading(true);
     fetchVendors(selectedCategory || undefined, submittedSearch || undefined).then(
-      ({ vendors: data, live }) => {
+      ({ vendors: data }) => {
         if (!cancelled) {
           setVendors(data);
-          if (live) setApiLive(true);
           setIsLoading(false);
         }
       }
@@ -143,6 +139,15 @@ export default function LandingPage() {
       cancelled = true;
     };
   }, [selectedCategory, submittedSearch]);
+
+  const filteredVendors = useMemo(() => {
+    return vendors.filter((v) => {
+      const rating = v.profile?.averageRating ?? 5;
+      if (minRating > 0 && rating < minRating) return false;
+      if (verifiedOnly && !v.profile?.ninVerified) return false;
+      return true;
+    });
+  }, [vendors, minRating, verifiedOnly]);
 
   const selectServiceAndScroll = (apiName: string) => {
     setSelectedCategory((prev) => (prev === apiName ? "" : apiName));
@@ -157,6 +162,14 @@ export default function LandingPage() {
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
+  const resetFilters = () => {
+    setSelectedCategory("");
+    setMinRating(0);
+    setVerifiedOnly(false);
+    setSearchQuery("");
+    setSubmittedSearch("");
+  };
+
   const getServiceDescription = (cat: CategoryMeta): string => {
     if (lang === "en") {
       const liveMatch = liveServices.find(
@@ -169,9 +182,9 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0B1324]">
-      {/* Sticky Header */}
-      <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
+    <div className="min-h-screen flex flex-col bg-[#F6F7FA] text-[#1E293B]">
+      {/* Frosted Glass Header */}
+      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200/70">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <a href="#" className="flex items-center gap-2.5">
             <Image
@@ -181,22 +194,22 @@ export default function LandingPage() {
               height={32}
               className="object-contain"
             />
-            <span className="font-extrabold text-xl tracking-tight text-[#0B1324]">
-              Allo <span className="text-[#E62E2D]">Rapido</span>
+            <span className="font-extrabold text-xl tracking-tight text-[#1E293B]">
+              Allo <span className="text-[#E54D4B]">Rapido</span>
             </span>
           </a>
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600">
-            <a href="#services" className="hover:text-[#1D4ED8] transition-colors">
+            <a href="#services" className="hover:text-[#3A6DF0] transition-colors">
               {t.nav.services}
             </a>
-            <a href="#directory" className="hover:text-[#1D4ED8] transition-colors">
+            <a href="#directory" className="hover:text-[#3A6DF0] transition-colors">
               {t.nav.directory}
             </a>
-            <a href="#how-it-works" className="hover:text-[#1D4ED8] transition-colors">
+            <a href="#how-it-works" className="hover:text-[#3A6DF0] transition-colors">
               {t.nav.howItWorks}
             </a>
-            <a href="#become-pro" className="hover:text-[#1D4ED8] transition-colors">
+            <a href="#become-pro" className="hover:text-[#3A6DF0] transition-colors">
               {t.nav.becomePro}
             </a>
           </nav>
@@ -205,7 +218,7 @@ export default function LandingPage() {
             <button
               type="button"
               onClick={() => setLang(lang === "en" ? "fr" : "en")}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-slate-300 bg-white text-[#0B1324] text-xs font-bold hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white/90 text-[#1E293B] text-xs font-bold hover:border-[#3A6DF0] hover:text-[#3A6DF0] transition-colors cursor-pointer"
               aria-label="Toggle language"
             >
               <RiTranslate2 className="w-4 h-4" />
@@ -213,7 +226,7 @@ export default function LandingPage() {
             </button>
             <a
               href="#download"
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#E62E2D] text-white text-sm font-bold hover:bg-[#C81E1D] transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E54D4B] text-white text-sm font-bold hover:bg-[#D43D3B] transition-colors"
             >
               {t.nav.download}
             </a>
@@ -222,141 +235,151 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="arch-grid bg-white pt-12 pb-24 sm:pt-16 sm:pb-28 border-b border-slate-200">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7">
-              <div className="border-l-4 border-[#E62E2D] pl-3 text-xs font-bold uppercase tracking-widest text-[#E62E2D] mb-5">
-                {t.hero.kicker}
+        {/* Hero Section — Airy Framed Card */}
+        <section className="pt-8 pb-10 sm:pt-10 sm:pb-12">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="rounded-3xl bg-white border border-slate-200/75 p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center shadow-sm">
+              <div className="lg:col-span-7">
+                <div className="inline-flex items-center gap-2 border-l-3 border-[#E54D4B] pl-3 text-xs font-bold uppercase tracking-widest text-[#E54D4B] mb-5">
+                  {t.hero.kicker}
+                </div>
+
+                <h1 className="text-3xl sm:text-5xl lg:text-[50px] font-extrabold tracking-tight text-[#1E293B] leading-[1.1]">
+                  {t.hero.title}
+                </h1>
+
+                <p className="mt-5 text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
+                  {t.hero.subtitle}
+                </p>
+
+                {/* Search Bar */}
+                <form
+                  onSubmit={handleSearchSubmit}
+                  className="mt-8 max-w-xl flex flex-col sm:flex-row gap-2 bg-[#F6F7FA] p-2 rounded-2xl border border-slate-200/90"
+                >
+                  <div className="flex-1 flex items-center gap-2.5 px-3">
+                    <RiSearchLine className="w-5 h-5 text-slate-400 shrink-0" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={t.hero.searchPlaceholder}
+                      className="w-full py-2.5 text-sm sm:text-base bg-transparent text-[#1E293B] placeholder-slate-400 focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="px-6 py-3 rounded-xl bg-[#E54D4B] text-white text-sm font-bold hover:bg-[#D43D3B] transition-colors cursor-pointer shrink-0"
+                  >
+                    {t.hero.searchCta}
+                  </button>
+                </form>
+
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <a
+                    href="#services"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#3A6DF0] text-white text-sm font-bold hover:bg-[#2E5EDB] transition-colors"
+                  >
+                    {t.hero.browseServices}
+                    <RiArrowRightLine className="w-4 h-4" />
+                  </a>
+                  <a
+                    href="#directory"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#1E293B] text-sm font-bold hover:border-[#3A6DF0] hover:text-[#3A6DF0] transition-colors"
+                  >
+                    {t.nav.directory}
+                  </a>
+                </div>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-[#0B1324] leading-[1.08]">
-                {t.hero.title}
-              </h1>
-
-              <p className="mt-5 text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
-                {t.hero.subtitle}
-              </p>
-
-              {/* Search Bar */}
-              <form
-                onSubmit={handleSearchSubmit}
-                className="mt-8 max-w-xl flex flex-col sm:flex-row gap-2.5 bg-white p-2 rounded-md border border-slate-300"
-              >
-                <div className="flex-1 flex items-center gap-2.5 px-3">
-                  <RiSearchLine className="w-5 h-5 text-slate-400 shrink-0" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={t.hero.searchPlaceholder}
-                    className="w-full py-2.5 text-sm sm:text-base text-[#0B1324] placeholder-slate-400 focus:outline-none"
+              <div className="lg:col-span-5 flex justify-center">
+                <div className="relative w-full max-w-md rounded-2xl bg-[#F3F6FD] border border-[#D9E4FC]/70 p-4">
+                  <Image
+                    src="/illustrations/hero-handyman.png"
+                    alt="Allo Rapido Handyman"
+                    width={520}
+                    height={520}
+                    priority
+                    className="w-full h-auto rounded-xl object-contain bg-white"
                   />
+                  <div className="mt-3 flex items-center justify-between px-4 py-3 rounded-xl bg-white/85 backdrop-blur-md border border-slate-200/70">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#1E293B]">
+                      <RiShieldCheckFill className="w-4 h-4 text-[#3A6DF0]" />
+                      <span>{t.hero.glassTag}</span>
+                    </div>
+                    <span className="text-[11px] font-bold text-[#E54D4B]">
+                      EN / FR
+                    </span>
+                  </div>
                 </div>
-                <button
-                  type="submit"
-                  className="px-6 py-3 rounded-md bg-[#E62E2D] text-white text-sm font-bold hover:bg-[#C81E1D] transition-colors cursor-pointer shrink-0"
-                >
-                  {t.hero.searchCta}
-                </button>
-              </form>
-
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <a
-                  href="#services"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#1D4ED8] text-white text-sm font-bold hover:bg-[#1E40AF] transition-colors"
-                >
-                  {t.hero.browseServices}
-                  <RiArrowRightLine className="w-4 h-4" />
-                </a>
-                <a
-                  href="#directory"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-slate-300 bg-white text-[#0B1324] text-sm font-bold hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors"
-                >
-                  {t.nav.directory}
-                </a>
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex justify-center">
-              <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg p-4">
-                <Image
-                  src="/illustrations/hero-handyman.png"
-                  alt="Allo Rapido Handyman"
-                  width={520}
-                  height={520}
-                  priority
-                  className="w-full h-auto rounded-md object-contain"
-                />
+            {/* 3 Airy Trust Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+              <div className="rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/75 p-5 flex items-start gap-4">
+                <div className="w-11 h-11 rounded-xl bg-[#EDF2FE] border border-[#D9E4FC] text-[#3A6DF0] flex items-center justify-center shrink-0">
+                  <RiShieldCheckFill className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="font-bold text-sm text-[#1E293B]">
+                    {t.hero.trust1Title}
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-500 leading-relaxed">
+                    {t.hero.trust1Desc}
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/75 p-5 flex items-start gap-4">
+                <div className="w-11 h-11 rounded-xl bg-[#FEF1F1] border border-[#FBDADA] text-[#E54D4B] flex items-center justify-center shrink-0">
+                  <RiQrCodeLine className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="font-bold text-sm text-[#1E293B]">
+                    {t.hero.trust2Title}
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-500 leading-relaxed">
+                    {t.hero.trust2Desc}
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/75 p-5 flex items-start gap-4">
+                <div className="w-11 h-11 rounded-xl bg-[#EDF2FE] border border-[#D9E4FC] text-[#3A6DF0] flex items-center justify-center shrink-0">
+                  <RiTranslate2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="font-bold text-sm text-[#1E293B]">
+                    {t.hero.trust3Title}
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-500 leading-relaxed">
+                    {t.hero.trust3Desc}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Dark Navy Services Showcase + Overlapping 3-Block Trust Strip */}
-        <section id="services" className="bg-[#0B1324] text-white pb-16 sm:pb-20">
-          {/* 3-Block Overlap Strip */}
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 -mt-12 relative z-10">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-[#1D4ED8] rounded-md p-6 border border-[#2563EB]">
-                <RiShieldCheckFill className="w-7 h-7 text-white mb-3" />
-                <h2 className="font-bold text-base text-white">
-                  {t.hero.trust1Title}
-                </h2>
-                <p className="mt-1 text-xs sm:text-sm text-blue-100 leading-relaxed">
-                  {t.hero.trust1Desc}
-                </p>
+        {/* Featured Trades + Service Catalog (Light, Airy) */}
+        <section id="services" className="py-10 sm:py-14">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="mb-8">
+              <div className="text-xs font-bold uppercase tracking-widest text-[#3A6DF0] mb-2">
+                {t.services.kicker}
               </div>
-
-              <div className="bg-[#E62E2D] rounded-md p-6 border border-[#DC2626]">
-                <RiQrCodeLine className="w-7 h-7 text-white mb-3" />
-                <h2 className="font-bold text-base text-white">
-                  {t.hero.trust2Title}
-                </h2>
-                <p className="mt-1 text-xs sm:text-sm text-red-50 leading-relaxed">
-                  {t.hero.trust2Desc}
-                </p>
-              </div>
-
-              <div className="bg-[#1D4ED8] rounded-md p-6 border border-[#2563EB]">
-                <RiTranslate2 className="w-7 h-7 text-white mb-3" />
-                <h2 className="font-bold text-base text-white">
-                  {t.hero.trust3Title}
-                </h2>
-                <p className="mt-1 text-xs sm:text-sm text-blue-100 leading-relaxed">
-                  {t.hero.trust3Desc}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Services Heading */}
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 sm:pt-16">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-              <div>
-                <div className="text-xs font-bold uppercase tracking-widest text-[#E62E2D] mb-2">
-                  {t.services.kicker}
-                </div>
-                <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-                  {t.services.title}
-                </h2>
-                <p className="mt-2 text-slate-300 text-sm sm:text-base max-w-2xl">
-                  {t.services.subtitle}
-                </p>
-              </div>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 self-start">
-                <span
-                  className={`w-2 h-2 rounded-xs ${
-                    apiLive ? "bg-[#E62E2D]" : "bg-slate-400"
-                  }`}
-                />
-                {t.services.liveTag}
-              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1E293B]">
+                {t.services.title}
+              </h2>
+              <p className="mt-1.5 text-slate-600 text-sm sm:text-base max-w-2xl">
+                {t.services.subtitle}
+              </p>
             </div>
 
-            {/* 4 Featured Illustrated Trade Cards (Image 2 style) */}
-            <div className="mb-12">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
+            {/* 4 Illustrated Featured Trade Cards */}
+            <div className="mb-10">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4">
                 {t.services.featuredLabel}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -367,29 +390,27 @@ export default function LandingPage() {
                       key={trade.key}
                       type="button"
                       onClick={() => selectServiceAndScroll(trade.apiName)}
-                      className={`group text-left rounded-lg overflow-hidden border transition-colors cursor-pointer bg-slate-900 ${
+                      className={`group text-left rounded-2xl overflow-hidden bg-white border transition-colors cursor-pointer ${
                         active
-                          ? "border-[#E62E2D] ring-2 ring-[#E62E2D]"
-                          : "border-slate-700 hover:border-[#1D4ED8]"
+                          ? "border-[#E54D4B] ring-2 ring-[#E54D4B]/20"
+                          : "border-slate-200/80 hover:border-[#3A6DF0]"
                       }`}
                     >
-                      <div className="aspect-square w-full overflow-hidden bg-slate-900">
+                      <div className="relative aspect-square w-full overflow-hidden bg-slate-100">
                         <img
                           src={trade.illustration}
                           alt={lang === "en" ? trade.en : trade.fr}
                           className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform"
                         />
+                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/85 backdrop-blur-md border border-white/70 text-[#1E293B] text-xs font-bold">
+                          {lang === "en" ? trade.en : trade.fr}
+                        </span>
                       </div>
-                      <div className="p-4 flex items-center justify-between bg-[#111C33] border-t border-slate-800">
-                        <div>
-                          <div className="font-bold text-base text-white">
-                            {lang === "en" ? trade.en : trade.fr}
-                          </div>
-                          <div className="text-xs text-slate-400 mt-0.5">
-                            {t.services.filterBtn}
-                          </div>
-                        </div>
-                        <span className="w-8 h-8 rounded-md bg-[#1D4ED8] group-hover:bg-[#E62E2D] text-white flex items-center justify-center transition-colors">
+                      <div className="p-4 flex items-center justify-between gap-3">
+                        <p className="text-xs text-slate-600 line-clamp-2">
+                          {getServiceDescription(trade)}
+                        </p>
+                        <span className="w-8 h-8 rounded-lg bg-[#EDF2FE] text-[#3A6DF0] group-hover:bg-[#3A6DF0] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
                           <RiArrowRightLine className="w-4 h-4" />
                         </span>
                       </div>
@@ -399,12 +420,12 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Full 12-Service Catalog Grid */}
+            {/* All 12 Services Light Grid */}
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4">
                 {t.services.catalogLabel}
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 {SERVICE_CATEGORIES.map((cat) => {
                   const active = selectedCategory === cat.apiName;
                   return (
@@ -412,26 +433,26 @@ export default function LandingPage() {
                       key={cat.key}
                       type="button"
                       onClick={() => selectServiceAndScroll(cat.apiName)}
-                      className={`text-left p-5 rounded-md border transition-colors cursor-pointer flex items-start gap-4 ${
+                      className={`text-left p-4 rounded-2xl border transition-colors cursor-pointer flex items-start gap-3.5 ${
                         active
-                          ? "bg-[#1D4ED8] border-[#60A5FA]"
-                          : "bg-[#111C33] border-slate-800 hover:border-[#1D4ED8]"
+                          ? "bg-[#EDF2FE] border-[#3A6DF0]"
+                          : "bg-white border-slate-200/75 hover:border-[#3A6DF0]/60"
                       }`}
                     >
                       <div
-                        className={`w-11 h-11 rounded-md flex items-center justify-center shrink-0 ${
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                           active
-                            ? "bg-[#E62E2D] text-white"
-                            : "bg-[#0B1324] border border-slate-700 text-white"
+                            ? "bg-[#3A6DF0] text-white"
+                            : "bg-[#F6F7FA] border border-slate-200/80 text-[#3A6DF0]"
                         }`}
                       >
                         <ServiceIcon categoryKey={cat.key} className="w-5 h-5" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="font-bold text-base text-white">
+                        <div className="font-bold text-sm text-[#1E293B]">
                           {lang === "en" ? cat.en : cat.fr}
                         </div>
-                        <p className="mt-1 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        <p className="mt-1 text-xs text-slate-500 leading-relaxed">
                           {getServiceDescription(cat)}
                         </p>
                       </div>
@@ -443,291 +464,395 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Live Professionals / Vendors Directory */}
-        <section
-          id="directory"
-          className="py-16 sm:py-20 bg-[#F4F6F9] border-b border-slate-200"
-        >
+        {/* Marketplace Directory with Left Filter Sidebar (Screenshot #2 pattern) */}
+        <section id="directory" className="py-10 sm:py-14">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
               <div>
-                <div className="text-xs font-bold uppercase tracking-widest text-[#1D4ED8] mb-2">
+                <div className="text-xs font-bold uppercase tracking-widest text-[#E54D4B] mb-2">
                   {t.directory.kicker}
                 </div>
-                <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1324]">
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1E293B]">
                   {t.directory.title}
                 </h2>
-                <p className="mt-1.5 text-slate-600 text-sm sm:text-base">
+                <p className="mt-1 text-slate-600 text-sm sm:text-base">
                   {t.directory.subtitle}
                 </p>
               </div>
-
-              <div className="inline-flex items-center gap-2 self-start px-3 py-1.5 rounded-md text-xs font-bold bg-white border border-slate-300 text-[#0B1324]">
-                <span
-                  className={`w-2 h-2 rounded-xs ${
-                    apiLive ? "bg-[#1D4ED8]" : "bg-slate-400"
-                  }`}
-                />
-                {apiLive ? t.directory.apiStatusOnline : t.directory.apiStatusFallback}
+              <div className="text-xs font-semibold text-slate-500">
+                {t.directory.sidebar.showing} {filteredVendors.length}{" "}
+                {t.directory.sidebar.results}
               </div>
             </div>
 
-            {/* Sharp Rectangular Filter Buttons (NO pills) */}
-            <div className="flex flex-wrap items-center gap-2 mb-8">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedCategory("");
-                  setSubmittedSearch("");
-                  setSearchQuery("");
-                }}
-                className={`px-3.5 py-2 rounded-md text-xs font-bold transition-colors cursor-pointer ${
-                  !selectedCategory && !submittedSearch
-                    ? "bg-[#1D4ED8] text-white border border-[#1D4ED8]"
-                    : "bg-white text-slate-700 border border-slate-300 hover:border-[#1D4ED8]"
-                }`}
-              >
-                {t.directory.allCategories}
-              </button>
-
-              {SERVICE_CATEGORIES.map((cat) => {
-                const active = selectedCategory === cat.apiName;
-                return (
-                  <button
-                    key={cat.key}
-                    type="button"
-                    onClick={() =>
-                      setSelectedCategory(active ? "" : cat.apiName)
-                    }
-                    className={`px-3.5 py-2 rounded-md text-xs font-bold transition-colors cursor-pointer ${
-                      active
-                        ? "bg-[#E62E2D] text-white border border-[#E62E2D]"
-                        : "bg-white text-slate-700 border border-slate-300 hover:border-[#1D4ED8]"
-                    }`}
-                  >
-                    {lang === "en" ? cat.en : cat.fr}
-                  </button>
-                );
-              })}
-
-              {submittedSearch && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubmittedSearch("");
-                    setSearchQuery("");
-                  }}
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-md text-xs font-bold bg-[#0B1324] text-white cursor-pointer"
-                >
-                  <span>&ldquo;{submittedSearch}&rdquo;</span>
-                  <RiCloseLine className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            {isLoading ? (
-              <div className="py-16 text-center text-slate-500 text-sm font-medium">
-                {t.directory.loading}
-              </div>
-            ) : vendors.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {vendors.map((vendor) => {
-                  const p = vendor.profile;
-                  const cover = p?.images?.[0] || getFallbackIllustration(vendor);
-                  return (
-                    <div
-                      key={vendor.id}
-                      className="rounded-lg border border-slate-200 bg-white overflow-hidden flex flex-col"
-                    >
-                      <div className="h-44 bg-[#F4F6F9] flex items-center justify-center relative overflow-hidden border-b border-slate-200">
-                        <img
-                          src={cover}
-                          alt={`${vendor.firstName} ${vendor.lastName}`}
-                          className="w-full h-full object-cover"
-                        />
-                        {p?.ninVerified && (
-                          <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-[#1D4ED8] text-white text-[11px] font-bold">
-                            <RiShieldCheckFill className="w-3.5 h-3.5" />
-                            {t.directory.verified}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="p-5 flex-1 flex flex-col">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <h3 className="font-bold text-lg text-[#0B1324]">
-                              {vendor.firstName} {vendor.lastName}
-                            </h3>
-                            <p className="text-sm font-semibold text-[#1D4ED8]">
-                              {p?.profession || "Service Provider"}
-                            </p>
-                          </div>
-                          <div className="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-slate-100 border border-slate-200 text-[#0B1324] text-xs font-bold">
-                            <RiStarFill className="w-3.5 h-3.5 text-[#E62E2D]" />
-                            {(p?.averageRating ?? 5).toFixed(1)}
-                          </div>
-                        </div>
-
-                        {p?.description && (
-                          <p className="mt-2.5 text-sm text-slate-600 line-clamp-2">
-                            {p.description}
-                          </p>
-                        )}
-
-                        <div className="mt-4 flex flex-wrap gap-3 text-xs text-slate-500 font-medium">
-                          {p?.location && (
-                            <span className="inline-flex items-center gap-1">
-                              <RiMapPin2Line className="w-3.5 h-3.5" />
-                              {p.location}
-                            </span>
-                          )}
-                          {p?.workHours && (
-                            <span className="inline-flex items-center gap-1">
-                              <RiTimeLine className="w-3.5 h-3.5" />
-                              {p.workHours}
-                            </span>
-                          )}
-                          {p?.yearsOfExperience != null && (
-                            <span>
-                              • {p.yearsOfExperience} {t.directory.years}
-                            </span>
-                          )}
-                          <span>
-                            • {p?.totalJobs ?? 0} {t.directory.jobs}
-                          </span>
-                        </div>
-
-                        {p?.specialties && p.specialties.length > 0 && (
-                          <div className="mt-3 flex flex-wrap gap-1.5">
-                            {p.specialties.slice(0, 3).map((spec) => (
-                              <span
-                                key={spec}
-                                className="px-2 py-0.5 rounded-sm bg-[#F4F6F9] border border-slate-200 text-[#0B1324] text-[11px] font-semibold"
-                              >
-                                {spec}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-
-                        <div className="mt-5 pt-4 border-t border-slate-200 flex items-center justify-between">
-                          <span className="text-xs font-bold text-[#1D4ED8]">
-                            {t.directory.available}
-                          </span>
-                          <a
-                            href="#download"
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#E62E2D] hover:bg-[#C81E1D] text-white text-xs font-bold transition-colors"
-                          >
-                            {t.directory.bookCta}
-                            <RiArrowRightLine className="w-3.5 h-3.5" />
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="rounded-lg border border-slate-200 bg-white p-8 sm:p-10 flex flex-col sm:flex-row items-center gap-8">
-                <div className="w-36 h-36 shrink-0 rounded-md overflow-hidden bg-[#F4F6F9] border border-slate-200">
-                  <img
-                    src="/illustrations/why-handyman.png"
-                    alt="Allo Rapido Pro"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="flex-1 text-center sm:text-left">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#E62E2D] mb-2">
-                    <RiBriefcase4Fill className="w-4 h-4" />
-                    {t.directory.emptyTitle}
-                  </div>
-                  <p className="text-slate-600 text-sm sm:text-base max-w-xl">
-                    {t.directory.empty}
-                  </p>
-                  <div className="mt-4 flex flex-wrap justify-center sm:justify-start gap-3">
-                    {(selectedCategory || submittedSearch) && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left Filter Sidebar */}
+              <aside className="lg:col-span-3 space-y-4">
+                <div className="rounded-2xl bg-white border border-slate-200/75 p-5">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-bold text-[#1E293B]">
+                      {t.directory.sidebar.servicesTitle}
+                    </h3>
+                    {(selectedCategory || minRating > 0 || verifiedOnly || submittedSearch) && (
                       <button
                         type="button"
-                        onClick={() => {
-                          setSelectedCategory("");
-                          setSubmittedSearch("");
-                          setSearchQuery("");
-                        }}
-                        className="px-4 py-2 rounded-md border border-slate-300 text-[#0B1324] text-xs font-bold hover:border-[#1D4ED8] cursor-pointer"
+                        onClick={resetFilters}
+                        className="text-xs font-semibold text-[#3A6DF0] hover:underline cursor-pointer"
                       >
-                        {t.directory.clearSearch}
+                        {t.directory.sidebar.reset}
                       </button>
                     )}
-                    <a
-                      href="#become-pro"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#1D4ED8] text-white text-xs font-bold hover:bg-[#1E40AF]"
-                    >
-                      {t.pro.cta}
-                      <RiArrowRightLine className="w-3.5 h-3.5" />
-                    </a>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    {SERVICE_CATEGORIES.map((cat) => {
+                      const active = selectedCategory === cat.apiName;
+                      return (
+                        <button
+                          key={cat.key}
+                          type="button"
+                          onClick={() =>
+                            setSelectedCategory(active ? "" : cat.apiName)
+                          }
+                          className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? "bg-[#EDF2FE] text-[#3A6DF0]"
+                              : "text-slate-600 hover:bg-[#F6F7FA]"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <ServiceIcon categoryKey={cat.key} className="w-4 h-4" />
+                            {lang === "en" ? cat.en : cat.fr}
+                          </span>
+                          <span
+                            className={`w-4 h-4 rounded-sm border flex items-center justify-center ${
+                              active
+                                ? "bg-[#3A6DF0] border-[#3A6DF0] text-white"
+                                : "border-slate-300 bg-white"
+                            }`}
+                          >
+                            {active && <RiCheckboxCircleFill className="w-3 h-3" />}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
+
+                {/* Rating Filter */}
+                <div className="rounded-2xl bg-white border border-slate-200/75 p-5">
+                  <h3 className="text-sm font-bold text-[#1E293B] mb-3">
+                    {t.directory.sidebar.ratingTitle}
+                  </h3>
+                  <div className="space-y-1.5">
+                    {[
+                      { value: 0, label: t.directory.sidebar.allRatings },
+                      { value: 4, label: t.directory.sidebar.rating4 },
+                      { value: 4.5, label: t.directory.sidebar.rating45 },
+                    ].map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setMinRating(opt.value)}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                          minRating === opt.value
+                            ? "bg-[#EDF2FE] border-[#3A6DF0] text-[#3A6DF0]"
+                            : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"
+                        }`}
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <RiStarFill className="w-3.5 h-3.5 text-[#E54D4B]" />
+                          {opt.label}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Verified Only Filter */}
+                <div className="rounded-2xl bg-white border border-slate-200/75 p-5">
+                  <h3 className="text-sm font-bold text-[#1E293B] mb-3">
+                    {t.directory.sidebar.verifiedTitle}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setVerifiedOnly(!verifiedOnly)}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                      verifiedOnly
+                        ? "bg-[#EDF2FE] border-[#3A6DF0] text-[#3A6DF0]"
+                        : "bg-white border-slate-200 text-slate-600"
+                    }`}
+                  >
+                    <span>{t.directory.sidebar.verifiedOnly}</span>
+                    <span
+                      className={`w-4 h-4 rounded-sm border flex items-center justify-center ${
+                        verifiedOnly
+                          ? "bg-[#3A6DF0] border-[#3A6DF0] text-white"
+                          : "border-slate-300 bg-white"
+                      }`}
+                    >
+                      {verifiedOnly && <RiCheckboxCircleFill className="w-3 h-3" />}
+                    </span>
+                  </button>
+                </div>
+              </aside>
+
+              {/* Right Vendor Grid */}
+              <div className="lg:col-span-9">
+                {submittedSearch && (
+                  <div className="mb-4 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubmittedSearch("");
+                        setSearchQuery("");
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-[#1E293B] hover:border-[#E54D4B] cursor-pointer"
+                    >
+                      <span>&ldquo;{submittedSearch}&rdquo;</span>
+                      <RiCloseLine className="w-3.5 h-3.5 text-[#E54D4B]" />
+                    </button>
+                  </div>
+                )}
+
+                {isLoading ? (
+                  <div className="rounded-2xl bg-white border border-slate-200/75 py-16 text-center text-slate-500 text-sm font-medium">
+                    {t.directory.loading}
+                  </div>
+                ) : filteredVendors.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    {filteredVendors.map((vendor) => {
+                      const p = vendor.profile;
+                      const cover = p?.images?.[0] || getFallbackIllustration(vendor);
+                      return (
+                        <div
+                          key={vendor.id}
+                          className="rounded-2xl border border-slate-200/75 bg-white overflow-hidden flex flex-col"
+                        >
+                          <div className="h-44 bg-[#F6F7FA] flex items-center justify-center relative overflow-hidden border-b border-slate-200/70">
+                            <img
+                              src={cover}
+                              alt={`${vendor.firstName} ${vendor.lastName}`}
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute top-3 left-3 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/85 backdrop-blur-md border border-white/70 text-[#1E293B] text-xs font-bold">
+                              <RiStarFill className="w-3.5 h-3.5 text-[#E54D4B]" />
+                              {(p?.averageRating ?? 5).toFixed(1)}
+                            </div>
+                            {p?.ninVerified && (
+                              <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#3A6DF0]/90 backdrop-blur-md text-white text-[11px] font-bold">
+                                <RiShieldCheckFill className="w-3.5 h-3.5" />
+                                {t.directory.verified}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="p-4 flex-1 flex flex-col">
+                            <h3 className="font-bold text-base text-[#1E293B]">
+                              {vendor.firstName} {vendor.lastName}
+                            </h3>
+                            <p className="text-xs font-semibold text-[#3A6DF0] mt-0.5">
+                              {p?.profession || "Service Provider"}
+                            </p>
+
+                            {p?.description && (
+                              <p className="mt-2 text-xs text-slate-600 line-clamp-2">
+                                {p.description}
+                              </p>
+                            )}
+
+                            <div className="mt-3 flex flex-wrap gap-2.5 text-[11px] text-slate-500 font-medium">
+                              {p?.location && (
+                                <span className="inline-flex items-center gap-1">
+                                  <RiMapPin2Line className="w-3.5 h-3.5" />
+                                  {p.location}
+                                </span>
+                              )}
+                              {p?.workHours && (
+                                <span className="inline-flex items-center gap-1">
+                                  <RiTimeLine className="w-3.5 h-3.5" />
+                                  {p.workHours}
+                                </span>
+                              )}
+                              <span>
+                                • {p?.totalJobs ?? 0} {t.directory.jobs}
+                              </span>
+                            </div>
+
+                            {p?.specialties && p.specialties.length > 0 && (
+                              <div className="mt-3 flex flex-wrap gap-1.5">
+                                {p.specialties.slice(0, 3).map((spec) => (
+                                  <span
+                                    key={spec}
+                                    className="px-2 py-0.5 rounded-md bg-[#F6F7FA] border border-slate-200/80 text-slate-700 text-[11px] font-semibold"
+                                  >
+                                    {spec}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
+                            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                              <span className="text-xs font-bold text-[#3A6DF0]">
+                                {t.directory.available}
+                              </span>
+                              <a
+                                href="#download"
+                                className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#E54D4B] hover:bg-[#D43D3B] text-white text-xs font-bold transition-colors"
+                              >
+                                {t.directory.bookCta}
+                                <RiArrowRightLine className="w-3.5 h-3.5" />
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-slate-200/75 bg-white p-8 flex flex-col sm:flex-row items-center gap-7">
+                    <div className="w-36 h-36 shrink-0 rounded-xl overflow-hidden bg-[#F6F7FA] border border-slate-200/70">
+                      <img
+                        src="/illustrations/why-handyman.png"
+                        alt="Allo Rapido Pro"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="flex-1 text-center sm:text-left">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#E54D4B] mb-2">
+                        <RiBriefcase4Fill className="w-4 h-4" />
+                        {t.directory.emptyTitle}
+                      </div>
+                      <p className="text-slate-600 text-sm max-w-xl">
+                        {t.directory.empty}
+                      </p>
+                      <div className="mt-4 flex flex-wrap justify-center sm:justify-start gap-3">
+                        {(selectedCategory || minRating > 0 || verifiedOnly || submittedSearch) && (
+                          <button
+                            type="button"
+                            onClick={resetFilters}
+                            className="px-4 py-2 rounded-xl border border-slate-200 text-[#1E293B] text-xs font-bold hover:border-[#3A6DF0] cursor-pointer"
+                          >
+                            {t.directory.clearSearch}
+                          </button>
+                        )}
+                        <a
+                          href="#become-pro"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#3A6DF0] text-white text-xs font-bold hover:bg-[#2E5EDB]"
+                        >
+                          {t.pro.cta}
+                          <RiArrowRightLine className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </section>
 
-        {/* How It Works Split Section */}
-        <section id="how-it-works" className="py-16 sm:py-20 bg-white">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-5">
-              <div className="arch-grid rounded-lg border border-slate-200 bg-[#F4F6F9] p-6">
-                <Image
-                  src="/illustrations/why-handyman.png"
-                  alt="Allo Rapido Technician"
-                  width={480}
-                  height={480}
-                  className="w-full h-auto rounded-md object-contain"
-                />
+        {/* How It Works Split Card */}
+        <section id="how-it-works" className="py-10 sm:py-14">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="rounded-3xl bg-white border border-slate-200/75 p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-5">
+                <div className="rounded-2xl border border-slate-200/70 bg-[#F6F7FA] p-5">
+                  <Image
+                    src="/illustrations/why-handyman.png"
+                    alt="Allo Rapido Technician"
+                    width={480}
+                    height={480}
+                    className="w-full h-auto rounded-xl object-contain"
+                  />
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                <div className="text-xs font-bold uppercase tracking-widest text-[#3A6DF0] mb-2">
+                  {t.how.kicker}
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1E293B]">
+                  {t.how.title}
+                </h2>
+                <p className="mt-1.5 text-slate-600 text-sm sm:text-base">
+                  {t.how.subtitle}
+                </p>
+
+                <div className="mt-7 space-y-3.5">
+                  {t.how.steps.map((step, i) => (
+                    <div
+                      key={step.title}
+                      className="flex items-start gap-4 p-4 rounded-2xl border border-slate-200/75 bg-[#F6F7FA]"
+                    >
+                      <div
+                        className={`w-10 h-10 rounded-xl font-extrabold text-sm flex items-center justify-center shrink-0 border ${
+                          i === 1
+                            ? "bg-[#FEF1F1] border-[#FBDADA] text-[#E54D4B]"
+                            : "bg-[#EDF2FE] border-[#D9E4FC] text-[#3A6DF0]"
+                        }`}
+                      >
+                        0{i + 1}
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-sm sm:text-base text-[#1E293B]">
+                          {step.title}
+                        </h3>
+                        <p className="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                          {step.desc}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6">
+                  <a
+                    href="#directory"
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#E54D4B] text-white text-sm font-bold hover:bg-[#D43D3B] transition-colors"
+                  >
+                    {t.how.cta}
+                    <RiArrowRightLine className="w-4 h-4" />
+                  </a>
+                </div>
               </div>
             </div>
+          </div>
+        </section>
 
-            <div className="lg:col-span-7">
-              <div className="text-xs font-bold uppercase tracking-widest text-[#1D4ED8] mb-2">
-                {t.how.kicker}
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1324]">
-                {t.how.title}
-              </h2>
-              <p className="mt-2 text-slate-600 text-base">{t.how.subtitle}</p>
-
-              <div className="mt-8 space-y-5">
-                {t.how.steps.map((step, i) => (
-                  <div
-                    key={step.title}
-                    className="flex items-start gap-4 p-5 rounded-md border border-slate-200 bg-[#F4F6F9]"
-                  >
+        {/* Become a Pro Banner — Soft Refined Cobalt + Frosted Cards */}
+        <section id="become-pro" className="py-10">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="rounded-3xl bg-[#3A6DF0] text-white p-7 sm:p-11 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+              <div className="max-w-2xl">
+                <div className="border-l-3 border-[#FBDADA] pl-3 text-xs font-bold uppercase tracking-widest text-blue-100 mb-3">
+                  {t.pro.kicker}
+                </div>
+                <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                  {t.pro.title}
+                </h2>
+                <p className="mt-3 text-blue-50 text-sm sm:text-base leading-relaxed">
+                  {t.pro.desc}
+                </p>
+                <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {t.pro.bullets.map((bullet) => (
                     <div
-                      className={`w-10 h-10 rounded-md font-extrabold text-sm text-white flex items-center justify-center shrink-0 ${
-                        i === 1 ? "bg-[#E62E2D]" : "bg-[#1D4ED8]"
-                      }`}
+                      key={bullet}
+                      className="rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 p-3.5 flex items-start gap-2 text-xs text-white font-medium"
                     >
-                      0{i + 1}
+                      <RiCheckboxCircleFill className="w-4 h-4 text-white shrink-0 mt-0.5" />
+                      <span>{bullet}</span>
                     </div>
-                    <div>
-                      <h3 className="font-bold text-base text-[#0B1324]">
-                        {step.title}
-                      </h3>
-                      <p className="mt-1 text-sm text-slate-600 leading-relaxed">
-                        {step.desc}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
 
-              <div className="mt-7">
+              <div className="shrink-0">
                 <a
-                  href="#directory"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-[#E62E2D] text-white text-sm font-bold hover:bg-[#C81E1D] transition-colors"
+                  href="#download"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white text-[#3A6DF0] font-bold text-sm sm:text-base hover:bg-blue-50 transition-colors"
                 >
-                  {t.how.cta}
+                  {t.pro.cta}
                   <RiArrowRightLine className="w-4 h-4" />
                 </a>
               </div>
@@ -735,129 +860,99 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Become a Verified Pro Full-Width Banner */}
-        <section
-          id="become-pro"
-          className="arch-grid-dark bg-[#1D4ED8] text-white py-16 sm:py-20"
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10">
-            <div className="max-w-2xl">
-              <div className="border-l-4 border-[#E62E2D] pl-3 text-xs font-bold uppercase tracking-widest text-blue-100 mb-4">
-                {t.pro.kicker}
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-                {t.pro.title}
-              </h2>
-              <p className="mt-3 text-blue-100 text-base leading-relaxed">
-                {t.pro.desc}
-              </p>
-              <ul className="mt-6 space-y-3 text-sm text-white font-medium">
-                {t.pro.bullets.map((bullet) => (
-                  <li key={bullet} className="flex items-center gap-2.5">
-                    <RiCheckboxCircleFill className="w-5 h-5 text-[#E62E2D] bg-white rounded-sm shrink-0" />
-                    <span>{bullet}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="shrink-0">
-              <a
-                href="#download"
-                className="inline-flex items-center gap-2 px-7 py-4 rounded-md bg-[#E62E2D] text-white font-bold text-sm sm:text-base hover:bg-[#C81E1D] transition-colors border border-red-400"
-              >
-                {t.pro.cta}
-                <RiArrowRightLine className="w-4 h-4" />
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* App Download + Platform Info Cards */}
-        <section id="download" className="py-16 sm:py-20 bg-white">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7">
-              <div className="text-xs font-bold uppercase tracking-widest text-[#E62E2D] mb-2">
-                {t.app.kicker}
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1324]">
-                {t.app.title}
-              </h2>
-              <p className="mt-2 text-slate-600 text-base">{t.app.subtitle}</p>
-
-              <div className="mt-7 flex flex-wrap gap-3.5">
-                <a
-                  href="#download"
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-md bg-[#0B1324] text-white text-sm font-bold hover:bg-slate-800 transition-colors"
-                >
-                  <RiAppleFill className="w-5 h-5" />
-                  {t.app.ios}
-                </a>
-                <a
-                  href="#download"
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-md bg-[#E62E2D] text-white text-sm font-bold hover:bg-[#C81E1D] transition-colors"
-                >
-                  <RiGooglePlayFill className="w-5 h-5" />
-                  {t.app.android}
-                </a>
-              </div>
-              <p className="mt-4 text-xs text-slate-500 font-medium">
-                {t.app.note}
-              </p>
-            </div>
-
-            <div className="lg:col-span-5 space-y-3">
-              {t.app.infoCards.map((card, idx) => (
-                <div
-                  key={card.label}
-                  className="flex items-center gap-4 p-4 rounded-md border border-slate-200 bg-[#F4F6F9]"
-                >
-                  <div className="w-10 h-10 rounded-md bg-white border border-slate-200 flex items-center justify-center text-[#1D4ED8] shrink-0">
-                    {idx === 0 ? (
-                      <RiGlobalLine className="w-5 h-5" />
-                    ) : idx === 1 ? (
-                      <RiServerLine className="w-5 h-5 text-[#E62E2D]" />
-                    ) : (
-                      <RiSmartphoneLine className="w-5 h-5" />
-                    )}
-                  </div>
-                  <div>
-                    <div className="text-xs font-semibold text-slate-500">
-                      {card.label}
-                    </div>
-                    <div className="text-sm font-bold text-[#0B1324]">
-                      {card.value}
-                    </div>
-                  </div>
+        {/* Get the App Section (NO Website URL, NO API URL) */}
+        <section id="download" className="py-10 pb-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="rounded-3xl bg-white border border-slate-200/75 p-7 sm:p-11 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-6">
+                <div className="text-xs font-bold uppercase tracking-widest text-[#E54D4B] mb-2">
+                  {t.app.kicker}
                 </div>
-              ))}
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1E293B]">
+                  {t.app.title}
+                </h2>
+                <p className="mt-2 text-slate-600 text-sm sm:text-base">
+                  {t.app.subtitle}
+                </p>
+
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <a
+                    href="#download"
+                    className="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-[#1E293B] text-white text-sm font-bold hover:bg-slate-800 transition-colors"
+                  >
+                    <RiAppleFill className="w-5 h-5" />
+                    {t.app.ios}
+                  </a>
+                  <a
+                    href="#download"
+                    className="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-[#E54D4B] text-white text-sm font-bold hover:bg-[#D43D3B] transition-colors"
+                  >
+                    <RiGooglePlayFill className="w-5 h-5" />
+                    {t.app.android}
+                  </a>
+                </div>
+                <p className="mt-4 text-xs text-slate-500 font-medium">
+                  {t.app.note}
+                </p>
+              </div>
+
+              <div className="lg:col-span-6 space-y-3">
+                {t.app.highlights.map((item, idx) => (
+                  <div
+                    key={item.title}
+                    className="flex items-start gap-3.5 p-4 rounded-2xl border border-slate-200/75 bg-[#F6F7FA]"
+                  >
+                    <div
+                      className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
+                        idx === 1
+                          ? "bg-[#FEF1F1] border-[#FBDADA] text-[#E54D4B]"
+                          : "bg-[#EDF2FE] border-[#D9E4FC] text-[#3A6DF0]"
+                      }`}
+                    >
+                      {idx === 0 ? (
+                        <RiShieldCheckFill className="w-5 h-5" />
+                      ) : idx === 1 ? (
+                        <RiChat3Line className="w-5 h-5" />
+                      ) : (
+                        <RiQrCodeLine className="w-5 h-5" />
+                      )}
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-[#1E293B]">
+                        {item.title}
+                      </div>
+                      <div className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                        {item.desc}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Dark Navy Footer */}
-      <footer className="bg-[#0B1324] text-slate-300 border-t border-slate-800 py-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-5 text-sm">
+      {/* Footer */}
+      <footer className="bg-[#1E293B] text-slate-300 py-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
           <div className="flex items-center gap-2.5">
             <Image
               src="/logo.png"
               alt="Allo Rapido"
-              width={26}
-              height={26}
+              width={24}
+              height={24}
               className="object-contain"
             />
             <span className="font-extrabold text-white">Allo Rapido</span>
             <span className="text-slate-400">— {t.footer.tagline}</span>
           </div>
           <div className="flex items-center gap-6 text-xs sm:text-sm">
-            <a
-              href={`${API_URL}/docs`}
-              target="_blank"
-              rel="noreferrer"
-              className="text-slate-300 hover:text-white font-semibold transition-colors"
-            >
-              {t.footer.apiLink}
+            <a href="#services" className="text-slate-300 hover:text-white transition-colors">
+              {t.nav.services}
+            </a>
+            <a href="#directory" className="text-slate-300 hover:text-white transition-colors">
+              {t.nav.directory}
             </a>
             <span className="text-slate-400">
               © {new Date().getFullYear()} Allo Rapido. {t.footer.rights}

@@ -1,12 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --brand-red: #E62E2D;
-  --brand-red-dark: #C81E1D;
-  --brand-blue: #1D4ED8;
-  --brand-blue-dark: #1E40AF;
-  --brand-navy: #0B1324;
-  --surface-tint: #F4F6F9;
+  --brand-red: #E54D4B;
+  --brand-red-dark: #D43D3B;
+  --brand-red-soft: #FEF1F1;
+  --brand-blue: #3A6DF0;
+  --brand-blue-dark: #2E5EDB;
+  --brand-blue-soft: #EDF2FE;
+  --ink-primary: #1E293B;
+  --ink-secondary: #64748B;
+  --surface-canvas: #F6F7FA;
 }
 
 html {
@@ -14,20 +17,6 @@ html {
 }
 
 body {
-  background-color: #FFFFFF;
-  color: #0B1324;
-}
-
-.arch-grid {
-  background-image:
-    linear-gradient(to right, rgba(226, 232, 240, 0.55) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(226, 232, 240, 0.55) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-.arch-grid-dark {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-color: #F6F7FA;
+  color: #1E293B;
 }
