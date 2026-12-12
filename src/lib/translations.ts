@@ -3,26 +3,114 @@ export type Lang = "en" | "fr";
 export interface CategoryMeta {
   key: string;
   apiName: string;
-  emoji: string;
-  bg: string;
-  text: string;
   en: string;
   fr: string;
+  descEn: string;
+  descFr: string;
+  illustration?: string;
 }
 
 export const SERVICE_CATEGORIES: CategoryMeta[] = [
-  { key: "plumbing", apiName: "Plumbing", emoji: "🔧", bg: "bg-blue-100", text: "text-blue-700", en: "Plumbing", fr: "Plomberie" },
-  { key: "electrical", apiName: "Electrical", emoji: "⚡", bg: "bg-amber-100", text: "text-amber-700", en: "Electrical", fr: "Électricité" },
-  { key: "carpentry", apiName: "Carpentry", emoji: "🔨", bg: "bg-orange-100", text: "text-orange-700", en: "Carpentry", fr: "Menuiserie" },
-  { key: "painting", apiName: "Painting", emoji: "🎨", bg: "bg-pink-100", text: "text-pink-700", en: "Painting", fr: "Peinture" },
-  { key: "cleaning", apiName: "Cleaning", emoji: "🧹", bg: "bg-emerald-100", text: "text-emerald-700", en: "Cleaning", fr: "Nettoyage" },
-  { key: "hairBeauty", apiName: "Hair & Beauty", emoji: "💇", bg: "bg-purple-100", text: "text-purple-700", en: "Hair & Beauty", fr: "Coiffure & Beauté" },
-  { key: "mechanic", apiName: "Mechanic", emoji: "🔩", bg: "bg-slate-200", text: "text-slate-700", en: "Mechanic", fr: "Mécanique" },
-  { key: "acRepair", apiName: "AC Repair", emoji: "❄️", bg: "bg-cyan-100", text: "text-cyan-700", en: "AC Repair", fr: "Climatisation" },
-  { key: "gardening", apiName: "Gardening", emoji: "🌱", bg: "bg-green-100", text: "text-green-700", en: "Gardening", fr: "Jardinage" },
-  { key: "moving", apiName: "Moving", emoji: "📦", bg: "bg-indigo-100", text: "text-indigo-700", en: "Moving", fr: "Déménagement" },
-  { key: "laundry", apiName: "Laundry", emoji: "👔", bg: "bg-teal-100", text: "text-teal-700", en: "Laundry", fr: "Blanchisserie" },
-  { key: "repair", apiName: "Repair", emoji: "🛠️", bg: "bg-rose-100", text: "text-rose-700", en: "Repair", fr: "Réparation" },
+  {
+    key: "plumbing",
+    apiName: "Plumbing",
+    en: "Plumbing",
+    fr: "Plomberie",
+    descEn: "Leak repairs, pipe installations, faucets, and bathroom maintenance.",
+    descFr: "Réparation de fuites, tuyauterie, robinetterie et sanitaires.",
+    illustration: "/illustrations/trade-plumbing.png",
+  },
+  {
+    key: "electrical",
+    apiName: "Electrical",
+    en: "Electrical",
+    fr: "Électricité",
+    descEn: "Certified wiring, breaker panels, lighting, and electrical troubleshooting.",
+    descFr: "Câblage certifié, tableaux électriques, éclairage et dépannage.",
+    illustration: "/illustrations/trade-electrical.png",
+  },
+  {
+    key: "carpentry",
+    apiName: "Carpentry",
+    en: "Carpentry",
+    fr: "Menuiserie",
+    descEn: "Custom woodwork, door repairs, cabinetry, and furniture assembly.",
+    descFr: "Menuiserie sur mesure, réparation de portes et montage de meubles.",
+    illustration: "/illustrations/trade-carpentry.png",
+  },
+  {
+    key: "painting",
+    apiName: "Painting",
+    en: "Painting",
+    fr: "Peinture",
+    descEn: "Interior and exterior wall painting, priming, and clean surface finishes.",
+    descFr: "Peinture intérieure et extérieure avec finitions soignées.",
+    illustration: "/illustrations/trade-painting.png",
+  },
+  {
+    key: "cleaning",
+    apiName: "Cleaning",
+    en: "Cleaning",
+    fr: "Nettoyage",
+    descEn: "Deep home cleaning, regular housekeeping, and post-renovation cleanup.",
+    descFr: "Ménage complet, entretien régulier et nettoyage après travaux.",
+  },
+  {
+    key: "hairBeauty",
+    apiName: "Hair & Beauty",
+    en: "Hair & Beauty",
+    fr: "Coiffure & Beauté",
+    descEn: "Mobile stylists, grooming, and personal care services at your doorstep.",
+    descFr: "Coiffeurs et soins esthétiques professionnels à domicile.",
+  },
+  {
+    key: "mechanic",
+    apiName: "Mechanic",
+    en: "Mechanic",
+    fr: "Mécanique",
+    descEn: "On-site vehicle diagnostics, battery checks, and routine car repairs.",
+    descFr: "Diagnostic auto sur place, batterie et entretien mécanique.",
+  },
+  {
+    key: "acRepair",
+    apiName: "AC Repair",
+    en: "AC Repair",
+    fr: "Climatisation",
+    descEn: "HVAC maintenance, AC servicing, refrigerant recharge, and cooling fixes.",
+    descFr: "Entretien climatisation, recharge de gaz et dépannage froid.",
+  },
+  {
+    key: "gardening",
+    apiName: "Gardening",
+    en: "Gardening",
+    fr: "Jardinage",
+    descEn: "Lawn care, hedge trimming, landscaping, and outdoor yard upkeep.",
+    descFr: "Tonte de pelouse, taille de haies et entretien d'espaces verts.",
+  },
+  {
+    key: "moving",
+    apiName: "Moving",
+    en: "Moving",
+    fr: "Déménagement",
+    descEn: "Reliable packing, loading, and local home or office relocation help.",
+    descFr: "Emballage, chargement et transport sécurisé pour vos déménagements.",
+  },
+  {
+    key: "laundry",
+    apiName: "Laundry",
+    en: "Laundry",
+    fr: "Blanchisserie",
+    descEn: "Washing, ironing, and garment pickup and delivery on your schedule.",
+    descFr: "Lavage, repassage et collecte/livraison de linge à domicile.",
+  },
+  {
+    key: "repair",
+    apiName: "Repair",
+    en: "Repair",
+    fr: "Réparation",
+    descEn: "General handyman fixes, hardware mounting, and household appliances.",
+    descFr: "Petit bricolage, fixation murale et dépannage d'appareils.",
+  },
 ];
 
 export const COPY = {
@@ -36,26 +124,40 @@ export const COPY = {
       download: "Get the App",
     },
     hero: {
-      badge: "Verified Local Artisans & Pros",
+      kicker: "VERIFIED LOCAL ARTISANS & PROS",
       title: "Trusted professionals at your doorstep, fast.",
       subtitle:
         "Find vetted plumbers, electricians, mechanics, cleaners, and more near you. Book in seconds and verify every job with QR-code sign-in.",
       searchPlaceholder: "Search plumbing, electrical, AC repair...",
       searchCta: "Find Pros",
-      trust1: "NIN & Identity Verified",
-      trust2: "QR-Verified Job Start & End",
-      trust3: "Bilingual EN / FR Support",
+      browseServices: "Explore Services",
+      trust1Title: "NIN & Identity Verified",
+      trust1Desc: "Every provider profile is vetted for safety and reliability.",
+      trust2Title: "QR-Verified Job Start & End",
+      trust2Desc: "Scan arrival and completion codes for GPS-logged accountability.",
+      trust3Title: "Bilingual EN / FR Support",
+      trust3Desc: "Full English and French service matching across mobile and web.",
     },
-    categories: {
+    services: {
+      kicker: "OUR SERVICES",
       title: "Services for every need",
-      subtitle: "Pick a category to filter verified professionals ready to help.",
-      all: "All Categories",
+      subtitle:
+        "Browse our core handyman trades or click any service below to filter verified professionals ready to work.",
+      featuredLabel: "Featured Trades",
+      catalogLabel: "All Available Services",
+      liveTag: "Synced with platform",
+      filterBtn: "View Pros",
     },
     directory: {
+      kicker: "LIVE DIRECTORY",
       title: "Featured Professionals",
       subtitle: "Live directory connected directly to the Allo Rapido platform.",
+      allCategories: "All Services",
+      clearSearch: "Clear filter",
       loading: "Loading professionals...",
-      empty: "No professionals registered in this category yet. Check back soon or join as our first verified pro!",
+      emptyTitle: "No professionals in this category yet",
+      empty:
+        "No professionals registered in this category yet. Check back soon or join as our first verified pro.",
       jobs: "jobs",
       years: "yrs exp",
       verified: "Verified",
@@ -65,25 +167,27 @@ export const COPY = {
       apiStatusFallback: "Directory Preview",
     },
     how: {
+      kicker: "WHY ALLO RAPIDO",
       title: "How Allo Rapido works",
       subtitle: "Built for safety, speed, and transparent local service.",
       steps: [
         {
-          title: "1. Choose a verified pro",
+          title: "Choose a verified pro",
           desc: "Browse professionals by specialty, ratings, experience, and work photos.",
         },
         {
-          title: "2. Confirm & chat securely",
+          title: "Confirm & chat securely",
           desc: "Pay the small matching fee to unlock direct chat and receive your unique booking security code.",
         },
         {
-          title: "3. QR-verified start & completion",
+          title: "QR-verified start & completion",
           desc: "Scan the professional's QR code on arrival and completion for GPS-logged accountability.",
         },
       ],
+      cta: "Browse Professionals",
     },
     pro: {
-      badge: "For Skilled Trades & Service Providers",
+      kicker: "FOR SKILLED TRADES & SERVICE PROVIDERS",
       title: "Grow your business with Allo Rapido",
       desc: "Create your verified profile, showcase up to 5 project photos, set your work hours, and receive direct bookings from clients in your area.",
       bullets: [
@@ -94,16 +198,22 @@ export const COPY = {
       cta: "Join as a Service Provider",
     },
     app: {
+      kicker: "MOBILE & PLATFORM",
       title: "Take Allo Rapido everywhere",
-      subtitle: "Available on iOS & Android via Expo / Allo Pro mobile app.",
+      subtitle: "Available on iOS & Android via the Allo Pro mobile app.",
       ios: "Download for iOS",
       android: "Download for Android",
       note: "Mobile app releases coming to App Store & Google Play.",
+      infoCards: [
+        { label: "Web Platform", value: "allo-rapido.com" },
+        { label: "Backend API", value: "api.allo-rapido.com" },
+        { label: "Languages", value: "English & Français" },
+      ],
     },
     footer: {
       tagline: "Find trusted professionals near you.",
       rights: "All rights reserved.",
-      apiLink: "API Status",
+      apiLink: "API Docs",
     },
   },
   fr: {
@@ -116,26 +226,40 @@ export const COPY = {
       download: "Télécharger",
     },
     hero: {
-      badge: "Artisans & Professionnels Vérifiés",
+      kicker: "ARTISANS & PROFESSIONNELS VÉRIFIÉS",
       title: "Des professionnels de confiance chez vous, rapidement.",
       subtitle:
         "Trouvez des plombiers, électriciens, mécaniciens et agents d'entretien vérifiés près de chez vous. Réservez en quelques secondes avec suivi QR.",
       searchPlaceholder: "Rechercher plomberie, électricité, climatisation...",
       searchCta: "Rechercher",
-      trust1: "Identité & NIN Vérifiés",
-      trust2: "Début & Fin par QR Code",
-      trust3: "Support Bilingue FR / EN",
+      browseServices: "Voir les services",
+      trust1Title: "Identité & NIN Vérifiés",
+      trust1Desc: "Chaque profil prestataire est contrôlé pour votre tranquillité.",
+      trust2Title: "Début & Fin par QR Code",
+      trust2Desc: "Scannez le QR code à l'arrivée et à la fin avec suivi GPS.",
+      trust3Title: "Support Bilingue FR / EN",
+      trust3Desc: "Plateforme complète en français et en anglais sur mobile et web.",
     },
-    categories: {
+    services: {
+      kicker: "NOS SERVICES",
       title: "Des services pour chaque besoin",
-      subtitle: "Choisissez une catégorie pour filtrer les prestataires disponibles.",
-      all: "Toutes les catégories",
+      subtitle:
+        "Parcourez nos corps de métier ou sélectionnez un service pour filtrer les prestataires disponibles.",
+      featuredLabel: "Métiers principaux",
+      catalogLabel: "Tous les services disponibles",
+      liveTag: "Synchronisé avec la plateforme",
+      filterBtn: "Voir les pros",
     },
     directory: {
+      kicker: "ANNUAIRE EN DIRECT",
       title: "Prestataires en vedette",
       subtitle: "Annuaire en direct connecté à la plateforme Allo Rapido.",
+      allCategories: "Tous les services",
+      clearSearch: "Effacer le filtre",
       loading: "Chargement des prestataires...",
-      empty: "Aucun prestataire inscrit dans cette catégorie pour le moment. Revenez bientôt ou inscrivez-vous comme premier pro !",
+      emptyTitle: "Aucun prestataire dans cette catégorie",
+      empty:
+        "Aucun prestataire inscrit dans cette catégorie pour le moment. Revenez bientôt ou inscrivez-vous comme premier pro.",
       jobs: "missions",
       years: "ans d'exp.",
       verified: "Vérifié",
@@ -145,25 +269,27 @@ export const COPY = {
       apiStatusFallback: "Aperçu Annuaire",
     },
     how: {
+      kicker: "POURQUOI ALLO RAPIDO",
       title: "Comment fonctionne Allo Rapido",
       subtitle: "Conçu pour la sécurité, la rapidité et la transparence.",
       steps: [
         {
-          title: "1. Choisissez un pro vérifié",
+          title: "Choisissez un pro vérifié",
           desc: "Parcourez les prestataires par spécialité, notes, expérience et photos de réalisations.",
         },
         {
-          title: "2. Confirmez et discutez",
+          title: "Confirmez et discutez",
           desc: "Réglez les frais de mise en relation pour débloquer le chat direct et votre code de sécurité.",
         },
         {
-          title: "3. Suivi par QR Code",
+          title: "Suivi par QR Code",
           desc: "Scannez le QR code du prestataire au début et à la fin de la mission avec horodatage GPS.",
         },
       ],
+      cta: "Parcourir les prestataires",
     },
     pro: {
-      badge: "Pour les artisans et prestataires",
+      kicker: "POUR LES ARTISANS ET PRESTATAIRES",
       title: "Développez votre activité avec Allo Rapido",
       desc: "Créez votre profil vérifié, ajoutez jusqu'à 5 photos de réalisations, définissez vos horaires et recevez des réservations directes.",
       bullets: [
@@ -174,16 +300,22 @@ export const COPY = {
       cta: "Devenir prestataire",
     },
     app: {
+      kicker: "MOBILE & PLATEFORME",
       title: "Emmenez Allo Rapido partout",
       subtitle: "Disponible sur iOS & Android via l'application mobile Allo Pro.",
       ios: "Télécharger sur iOS",
       android: "Télécharger sur Android",
       note: "Bientôt disponible sur App Store et Google Play.",
+      infoCards: [
+        { label: "Plateforme Web", value: "allo-rapido.com" },
+        { label: "API Backend", value: "api.allo-rapido.com" },
+        { label: "Langues", value: "Français & English" },
+      ],
     },
     footer: {
       tagline: "Trouvez des professionnels de confiance près de chez vous.",
       rights: "Tous droits réservés.",
-      apiLink: "Statut API",
+      apiLink: "Documentation API",
     },
   },
 } as const;
