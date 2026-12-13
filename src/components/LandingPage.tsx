@@ -175,11 +175,6 @@ export default function LandingPage() {
         />
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 text-center relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-bold tracking-wider uppercase mb-5">
-            <RiShieldCheckFill className="w-4 h-4 text-[#FEF1F1]" />
-            <span>{t.hero.kicker}</span>
-          </div>
-
           <h1 className="font-display font-extrabold text-4xl sm:text-5xl lg:text-[62px] tracking-tight text-white max-w-3xl mx-auto leading-[1.06]">
             {t.hero.title}
           </h1>
