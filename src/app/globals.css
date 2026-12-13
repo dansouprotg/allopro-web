@@ -4,9 +4,13 @@
   --brand-red: #E54D4B;
   --brand-red-dark: #D43D3B;
   --brand-red-soft: #FEF1F1;
+  --brand-red-tint: #FFF6F5;
   --brand-blue: #3A6DF0;
-  --brand-blue-dark: #2E5EDB;
+  --brand-blue-deep: #1D4ED8;
+  --brand-blue-sky: #60A5FA;
   --brand-blue-soft: #EDF2FE;
+  --brand-navy: #0F172A;
+  --brand-navy-deep: #172554;
   --ink-primary: #1E293B;
   --ink-secondary: #64748B;
   --surface-canvas: #F6F7FA;
@@ -17,6 +21,37 @@ html {
 }
 
 body {
-  background-color: #F6F7FA;
+  background-color: #FFFFFF;
   color: #1E293B;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+}
+
+.hero-sky-gradient {
+  background: linear-gradient(
+    180deg,
+    #172554 0%,
+    #1D4ED8 40%,
+    #3A6DF0 74%,
+    #60A5FA 100%
+  );
+}
+
+.pro-navy-gradient {
+  background: linear-gradient(135deg, #172554 0%, #1D4ED8 58%, #3A6DF0 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

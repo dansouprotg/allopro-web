@@ -7,7 +7,9 @@ export interface CategoryMeta {
   fr: string;
   descEn: string;
   descFr: string;
-  illustration?: string;
+  illustration: string;
+  dotColor: string;
+  chipBg: string;
 }
 
 export const SERVICE_CATEGORIES: CategoryMeta[] = [
@@ -19,6 +21,8 @@ export const SERVICE_CATEGORIES: CategoryMeta[] = [
     descEn: "Leak repairs, pipe installations, faucets, and bathroom maintenance.",
     descFr: "Réparation de fuites, tuyauterie, robinetterie et sanitaires.",
     illustration: "/illustrations/trade-plumbing.png",
+    dotColor: "#3A6DF0",
+    chipBg: "#EDF2FE",
   },
   {
     key: "electrical",
@@ -28,6 +32,8 @@ export const SERVICE_CATEGORIES: CategoryMeta[] = [
     descEn: "Certified wiring, breaker panels, lighting, and electrical troubleshooting.",
     descFr: "Câblage certifié, tableaux électriques, éclairage et dépannage.",
     illustration: "/illustrations/trade-electrical.png",
+    dotColor: "#1D4ED8",
+    chipBg: "#E0E7FF",
   },
   {
     key: "carpentry",
@@ -37,6 +43,8 @@ export const SERVICE_CATEGORIES: CategoryMeta[] = [
     descEn: "Custom woodwork, door repairs, cabinetry, and furniture assembly.",
     descFr: "Menuiserie sur mesure, réparation de portes et montage de meubles.",
     illustration: "/illustrations/trade-carpentry.png",
+    dotColor: "#E54D4B",
+    chipBg: "#FEF1F1",
   },
   {
     key: "painting",
@@ -46,6 +54,8 @@ export const SERVICE_CATEGORIES: CategoryMeta[] = [
     descEn: "Interior and exterior wall painting, priming, and clean surface finishes.",
     descFr: "Peinture intérieure et extérieure avec finitions soignées.",
     illustration: "/illustrations/trade-painting.png",
+    dotColor: "#3A6DF0",
+    chipBg: "#EDF2FE",
   },
   {
     key: "cleaning",
@@ -54,6 +64,9 @@ export const SERVICE_CATEGORIES: CategoryMeta[] = [
     fr: "Nettoyage",
     descEn: "Deep home cleaning, regular housekeeping, and post-renovation cleanup.",
     descFr: "Ménage complet, entretien régulier et nettoyage après travaux.",
+    illustration: "/illustrations/trade-cleaning.png",
+    dotColor: "#2563EB",
+    chipBg: "#DBEAFE",
   },
   {
     key: "hairBeauty",
@@ -62,6 +75,9 @@ export const SERVICE_CATEGORIES: CategoryMeta[] = [
     fr: "Coiffure & Beauté",
     descEn: "Mobile stylists, grooming, and personal care services at your doorstep.",
     descFr: "Coiffeurs et soins esthétiques professionnels à domicile.",
+    illustration: "/illustrations/trade-hair-beauty.png",
+    dotColor: "#E54D4B",
+    chipBg: "#FFF6F5",
   },
   {
     key: "mechanic",
@@ -70,6 +86,9 @@ export const SERVICE_CATEGORIES: CategoryMeta[] = [
     fr: "Mécanique",
     descEn: "On-site vehicle diagnostics, battery checks, and routine car repairs.",
     descFr: "Diagnostic auto sur place, batterie et entretien mécanique.",
+    illustration: "/illustrations/trade-mechanic.png",
+    dotColor: "#172554",
+    chipBg: "#E2E8F0",
   },
   {
     key: "acRepair",
@@ -78,6 +97,9 @@ export const SERVICE_CATEGORIES: CategoryMeta[] = [
     fr: "Climatisation",
     descEn: "HVAC maintenance, AC servicing, refrigerant recharge, and cooling fixes.",
     descFr: "Entretien climatisation, recharge de gaz et dépannage froid.",
+    illustration: "/illustrations/trade-ac-repair.png",
+    dotColor: "#3A6DF0",
+    chipBg: "#EDF2FE",
   },
   {
     key: "gardening",
@@ -86,6 +108,9 @@ export const SERVICE_CATEGORIES: CategoryMeta[] = [
     fr: "Jardinage",
     descEn: "Lawn care, hedge trimming, landscaping, and outdoor yard upkeep.",
     descFr: "Tonte de pelouse, taille de haies et entretien d'espaces verts.",
+    illustration: "/illustrations/trade-gardening.png",
+    dotColor: "#2563EB",
+    chipBg: "#F4F7FE",
   },
   {
     key: "moving",
@@ -94,6 +119,9 @@ export const SERVICE_CATEGORIES: CategoryMeta[] = [
     fr: "Déménagement",
     descEn: "Reliable packing, loading, and local home or office relocation help.",
     descFr: "Emballage, chargement et transport sécurisé pour vos déménagements.",
+    illustration: "/illustrations/trade-moving.png",
+    dotColor: "#E54D4B",
+    chipBg: "#FEF1F1",
   },
   {
     key: "laundry",
@@ -102,6 +130,9 @@ export const SERVICE_CATEGORIES: CategoryMeta[] = [
     fr: "Blanchisserie",
     descEn: "Washing, ironing, and garment pickup and delivery on your schedule.",
     descFr: "Lavage, repassage et collecte/livraison de linge à domicile.",
+    illustration: "/illustrations/trade-laundry.png",
+    dotColor: "#3A6DF0",
+    chipBg: "#DBEAFE",
   },
   {
     key: "repair",
@@ -110,6 +141,9 @@ export const SERVICE_CATEGORIES: CategoryMeta[] = [
     fr: "Réparation",
     descEn: "General handyman fixes, hardware mounting, and household appliances.",
     descFr: "Petit bricolage, fixation murale et dépannage d'appareils.",
+    illustration: "/illustrations/trade-repair.png",
+    dotColor: "#1D4ED8",
+    chipBg: "#EDF2FE",
   },
 ];
 
@@ -129,6 +163,7 @@ export const COPY = {
       subtitle:
         "Find vetted plumbers, electricians, mechanics, cleaners, and more near you. Book in seconds and verify every job with QR-code sign-in.",
       searchPlaceholder: "Search plumbing, electrical, AC repair...",
+      locationPlaceholder: "Select your neighborhood or city...",
       searchCta: "Find Pros",
       browseServices: "Explore Services",
       glassTag: "Verified Artisans • QR Check-In",
@@ -140,16 +175,22 @@ export const COPY = {
       trust3Desc: "Full English and French service matching across mobile and web.",
     },
     services: {
-      kicker: "OUR SERVICES",
+      eyebrowNum: "01",
+      kicker: "Discover",
       title: "Services for every need",
       subtitle:
         "Browse our core handyman trades or select any service below to filter verified professionals ready to help.",
+      quoteText:
+        "Every provider is vetted and verified, and every job is tracked with a QR code from arrival to completion.",
+      quoteAuthor: "Allo Rapido Quality Standard",
+      viewAllBtn: "View all services",
       featuredLabel: "Featured Trades",
       catalogLabel: "All Available Services",
       filterBtn: "View Pros",
     },
     directory: {
-      kicker: "PROFESSIONALS",
+      eyebrowNum: "03",
+      kicker: "Local Experts",
       title: "Featured Professionals",
       subtitle: "Browse vetted specialists ready for home and business bookings.",
       allCategories: "All Services",
@@ -177,27 +218,32 @@ export const COPY = {
       },
     },
     how: {
-      kicker: "WHY ALLO RAPIDO",
+      eyebrowNum: "02",
+      kicker: "How It Works",
       title: "How Allo Rapido works",
       subtitle: "Built for safety, speed, and transparent local service.",
       steps: [
         {
           title: "Choose a verified pro",
           desc: "Browse professionals by specialty, ratings, experience, and work photos.",
+          image: "/illustrations/step-choose-pro.png",
         },
         {
           title: "Confirm & chat securely",
           desc: "Pay the small matching fee to unlock direct chat and receive your unique booking security code.",
+          image: "/illustrations/step-chat-pay.png",
         },
         {
           title: "QR-verified start & completion",
           desc: "Scan the professional's QR code on arrival and completion for GPS-logged accountability.",
+          image: "/illustrations/step-qr-checkin.png",
         },
       ],
       cta: "Browse Professionals",
     },
     pro: {
-      kicker: "FOR SKILLED TRADES & SERVICE PROVIDERS",
+      eyebrowNum: "04",
+      kicker: "For Skilled Trades & Service Providers",
       title: "Grow your business with Allo Rapido",
       desc: "Create your verified profile, showcase up to 5 project photos, set your work hours, and receive direct bookings from clients in your area.",
       bullets: [
@@ -208,9 +254,10 @@ export const COPY = {
       cta: "Join as a Service Provider",
     },
     app: {
-      kicker: "MOBILE APP",
+      eyebrowNum: "05",
+      kicker: "Mobile App",
       title: "Take Allo Rapido everywhere",
-      subtitle: "Available on iOS & Android via the Allo Pro mobile app.",
+      subtitle: "Available on iOS & Android via the Allo Rapido mobile app.",
       ios: "Download for iOS",
       android: "Download for Android",
       note: "Mobile app releases coming to App Store & Google Play.",
@@ -249,6 +296,7 @@ export const COPY = {
       subtitle:
         "Trouvez des plombiers, électriciens, mécaniciens et agents d'entretien vérifiés près de chez vous. Réservez en quelques secondes avec suivi QR.",
       searchPlaceholder: "Rechercher plomberie, électricité, climatisation...",
+      locationPlaceholder: "Sélectionnez votre quartier ou ville...",
       searchCta: "Rechercher",
       browseServices: "Voir les services",
       glassTag: "Artisans Vérifiés • Suivi QR",
@@ -260,16 +308,22 @@ export const COPY = {
       trust3Desc: "Plateforme complète en français et en anglais sur mobile et web.",
     },
     services: {
-      kicker: "NOS SERVICES",
+      eyebrowNum: "01",
+      kicker: "Découvrir",
       title: "Des services pour chaque besoin",
       subtitle:
         "Parcourez nos corps de métier ou sélectionnez un service pour filtrer les prestataires disponibles.",
+      quoteText:
+        "Chaque prestataire est vérifié et chaque intervention est suivie par QR code du début à la fin.",
+      quoteAuthor: "Standard Qualité Allo Rapido",
+      viewAllBtn: "Voir tous les services",
       featuredLabel: "Métiers principaux",
       catalogLabel: "Tous les services disponibles",
       filterBtn: "Voir les pros",
     },
     directory: {
-      kicker: "PRESTATAIRES",
+      eyebrowNum: "03",
+      kicker: "Experts Locaux",
       title: "Prestataires en vedette",
       subtitle: "Parcourez nos spécialistes vérifiés prêts pour vos interventions.",
       allCategories: "Tous les services",
@@ -297,27 +351,32 @@ export const COPY = {
       },
     },
     how: {
-      kicker: "POURQUOI ALLO RAPIDO",
+      eyebrowNum: "02",
+      kicker: "Fonctionnement",
       title: "Comment fonctionne Allo Rapido",
       subtitle: "Conçu pour la sécurité, la rapidité et la transparence.",
       steps: [
         {
           title: "Choisissez un pro vérifié",
           desc: "Parcourez les prestataires par spécialité, notes, expérience et photos de réalisations.",
+          image: "/illustrations/step-choose-pro.png",
         },
         {
           title: "Confirmez et discutez",
           desc: "Réglez les frais de mise en relation pour débloquer le chat direct et votre code de sécurité.",
+          image: "/illustrations/step-chat-pay.png",
         },
         {
           title: "Suivi par QR Code",
           desc: "Scannez le QR code du prestataire au début et à la fin de la mission avec horodatage GPS.",
+          image: "/illustrations/step-qr-checkin.png",
         },
       ],
       cta: "Parcourir les prestataires",
     },
     pro: {
-      kicker: "POUR LES ARTISANS ET PRESTATAIRES",
+      eyebrowNum: "04",
+      kicker: "Pour les artisans et prestataires",
       title: "Développez votre activité avec Allo Rapido",
       desc: "Créez votre profil vérifié, ajoutez jusqu'à 5 photos de réalisations, définissez vos horaires et recevez des réservations directes.",
       bullets: [
@@ -328,9 +387,10 @@ export const COPY = {
       cta: "Devenir prestataire",
     },
     app: {
-      kicker: "APPLICATION MOBILE",
+      eyebrowNum: "05",
+      kicker: "Application Mobile",
       title: "Emmenez Allo Rapido partout",
-      subtitle: "Disponible sur iOS & Android via l'application mobile Allo Pro.",
+      subtitle: "Disponible sur iOS & Android via l'application mobile Allo Rapido.",
       ios: "Télécharger sur iOS",
       android: "Télécharger sur Android",
       note: "Bientôt disponible sur App Store et Google Play.",
