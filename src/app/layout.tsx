@@ -12,6 +12,10 @@ export const metadata: Metadata = {
   description:
     "Book verified plumbers, electricians, mechanics, cleaners, and skilled local professionals in seconds with QR-verified job tracking.",
   metadataBase: new URL("https://allo-rapido.com"),
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
   openGraph: {
     title: "Allo Rapido — Trusted Local Professionals",
     description:
